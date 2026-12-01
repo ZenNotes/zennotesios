@@ -58,10 +58,13 @@ import { holdLanding, installReadOpenGuard, openToRead } from './read-open'
 import { LANDING_HOLD_CAP_MS } from './landing-hold'
 import { installPaletteHiddenRowGuard } from './palette-hidden-rows'
 import {
+  HIDDEN_SECTION_IDS,
   hideSettingsSearchResults,
   hideSettingsSectionRows,
+  PHONE_HIDDEN_SECTIONS,
   PHONE_HIDDEN_SUB_TABS,
   syncNoMatchesState,
+  TABLET_HIDDEN_SECTIONS,
   TABLET_HIDDEN_SUB_TABS
 } from './settings-sections'
 import { isSwipeRowGestureActive } from './SwipeRow'
@@ -932,10 +935,14 @@ function useBreadcrumbDrawerNav(): void {
  * without a long-press there, the release just opened the cell for editing.
  * So have the Files view's rows (Copy embed, Rename, Move to Trash) and the
  * Tags view's selected chips (Unselect others, Clear all tags).
+ * The Tasks view's saved filter chips have one too (Apply, Rename…, Delete),
+ * and it is the only place a saved filter is renamed or deleted: without a
+ * long-press, a phone could save a filter (2.96 made saved where: queries a
+ * thing people keep) and never take it away again.
  */
 const LONG_PRESS_SURFACES =
   'aside.glass-sidebar, header.glass-header, section.glass-column, [data-tab-menu-target], ' +
-  '[data-task-row], [data-kanban-task-id], [data-cal-day], ' +
+  '[data-task-row], [data-kanban-task-id], [data-cal-day], [data-saved-filter], ' +
   '[data-kanban-column-header], [data-kanban-lane-header], [data-db-board-card], [data-db-board-column-header], ' +
   'tr.group\\/row, li > div[role="button"].group[title], button[title^="Click to remove"]'
 
@@ -1849,22 +1856,13 @@ function useDrawerAutoClose(): void {
 // paged flow (section list → detail with a back button). The dialog is a CSS
 // grid of <aside> (nav) + content; mobile.css shows one pane at a time based
 // on data-zn-view, and this hook drives the attribute + injects the back
-// button. Desktop-only sections (MCP, CLI) are hidden by label.
+// button. Desktop-only sections (Connectors, CLI) are hidden by label.
 // ---------------------------------------------------------------------------
 
-// MCP/CLI are desktop-only integrations; Keymap records hardware keyboard
-// shortcuts, which has no meaning on a soft keyboard. Keymap hides by
-// DEVICE, not layout: hardware keyboards are common on iPads, and one in a
-// Split View window (which runs the paged phone flow) must keep it.
+// Which sections, and why by device: settings-sections.ts.
 function hiddenSettingsSections(): Set<string> {
-  return isPhoneDevice()
-    ? new Set(['MCP', 'CLI', 'Keymap'])
-    : new Set(['MCP', 'CLI'])
+  return new Set(isPhoneDevice() ? PHONE_HIDDEN_SECTIONS : TABLET_HIDDEN_SECTIONS)
 }
-
-/** The same sections by the id app-core puts on each Settings search result
- *  (`data-settings-result-category`, core 2.69). */
-const SETTINGS_SECTION_IDS: Record<string, string> = { MCP: 'mcp', CLI: 'cli', Keymap: 'keymaps' }
 
 /** Sub-tabs that are desktop features: 'Search' (ripgrep/fzf binaries don't
  *  exist on iOS), 'Quick capture' (its only content is the system-wide
@@ -1887,11 +1885,11 @@ function hiddenSubTabTitles(): Set<string> {
 function cleanSettingsContent(panel: HTMLElement): void {
   // Settings search lists the settings of every section and sub-tab, the
   // hidden ones too: "review" offered Review agent edits and a tap opened the
-  // MCP page the section list hides; "key" offered the Vim and Quick capture
+  // Connectors page the section list hides; "key" offered the Vim and Quick capture
   // settings whose sub-tabs are hidden. Hide every result that opens a hidden
   // section, sub-tab or row (settings-sections.ts).
   const phone = isPhoneWidth()
-  const hiddenSectionIds = new Set([...hiddenSettingsSections()].map((label) => SETTINGS_SECTION_IDS[label]))
+  const hiddenSectionIds = new Set([...hiddenSettingsSections()].map((label) => HIDDEN_SECTION_IDS[label]))
   hideSettingsSearchResults(panel, hiddenSectionIds, phone, hiddenSubTabTitles())
   // Core shows its empty state only when nothing matched; every match hidden
   // gets the same one (settings-sections.ts).
@@ -1899,7 +1897,7 @@ function cleanSettingsContent(panel: HTMLElement): void {
   if (results) syncNoMatchesState<HTMLDivElement>(results)
   // The section list too: core rebuilds it when the search empties, so a hide
   // done once at mount let MCP, CLI and Keymap back in after a clear
-  // (settings-sections.ts). At every width: on a full-screen iPad the MCP page
+  // (settings-sections.ts). At every width: on a full-screen iPad the page
   // told the reader to run npm run build.
   const aside = panel.querySelector('aside')
   if (aside) hideSettingsSectionRows(aside, hiddenSettingsSections())

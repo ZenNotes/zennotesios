@@ -2,7 +2,13 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
 import postcss from 'postcss'
-import { HIDDEN_SETTING_RESULTS, PHONE_HIDDEN_SUB_TABS, TABLET_HIDDEN_SUB_TABS } from './settings-sections.ts'
+import {
+  HIDDEN_SECTION_IDS,
+  HIDDEN_SETTING_RESULTS,
+  PHONE_HIDDEN_SECTIONS,
+  PHONE_HIDDEN_SUB_TABS,
+  TABLET_HIDDEN_SUB_TABS
+} from './settings-sections.ts'
 
 // The hidden results list against what it copies: the settings core puts on
 // each sub-tab this shell hides, and the rows mobile.css hides. A new setting
@@ -69,6 +75,23 @@ function cssHiddenIds(): { always: Set<string>; phone: Set<string> } {
   })
   return { always, phone }
 }
+
+describe('the hidden sections against core', () => {
+  // The section list is matched by label and the search results by id. Core
+  // 2.96 renamed MCP to Connectors and kept the id: every test here passed
+  // and the row, with its desktop page, was back on phones.
+  it('finds every hidden section in core under the label and id the shell matches', () => {
+    for (const label of PHONE_HIDDEN_SECTIONS) {
+      const id = HIDDEN_SECTION_IDS[label]
+      assert.ok(id, `no search result id for ${label}`)
+      assert.match(
+        modal,
+        new RegExp(`id: "${id}",\\s*\\n\\s*title: "${label}",`),
+        `core has no Settings section "${label}" with the id ${id}`
+      )
+    }
+  })
+})
 
 describe('the hidden results list against core and mobile.css', () => {
   it('holds every setting of each sub-tab the shell hides, under that tab', () => {

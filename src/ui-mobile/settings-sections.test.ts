@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
 import {
   HIDDEN_SECTION_CLASS,
+  HIDDEN_SECTION_IDS,
   HIDDEN_SETTING_RESULTS,
   hideSettingsSearchResults,
   hideSettingsSectionRows,
@@ -10,8 +11,10 @@ import {
   NO_MATCHES_ATTRIBUTE,
   NO_MATCHES_CLASS,
   NO_MATCHES_TEXT,
+  PHONE_HIDDEN_SECTIONS,
   PHONE_HIDDEN_SUB_TABS,
   syncNoMatchesState,
+  TABLET_HIDDEN_SECTIONS,
   TABLET_HIDDEN_SUB_TABS,
   type NoMatchesNode,
   type ResultsNav,
@@ -36,14 +39,14 @@ class Aside implements SectionList {
   rows: Row[] = []
   constructor() { this.rebuild() }
   rebuild(): void {
-    this.rows = ['Appearance', 'Typography', 'Editor', 'Tasks', 'Keymap', 'Vault', 'Cloud', 'Templates', 'MCP', 'CLI', 'About']
+    this.rows = ['Appearance', 'Typography', 'Editor', 'Tasks', 'Keymap', 'Vault', 'Cloud', 'Templates', 'Connectors', 'CLI', 'About']
       .map((label) => new Row(` ${label} `))
   }
   querySelectorAll(): Iterable<SectionRow> { return this.rows }
   visible(): string[] { return this.rows.filter((row) => !row.hidden).map((row) => row.textContent.trim()) }
 }
 
-const PHONE = new Set(['MCP', 'CLI', 'Keymap'])
+const PHONE = new Set(PHONE_HIDDEN_SECTIONS)
 
 describe('hideSettingsSectionRows', () => {
   it('hides the desktop-only sections by their label', () => {
@@ -67,10 +70,16 @@ describe('hideSettingsSectionRows', () => {
     assert.equal(aside.visible().length, 8)
   })
 
-  it('leaves Keymap to a tablet, which hides only MCP and CLI', () => {
+  it('leaves Keymap to a tablet, which hides only Connectors and CLI', () => {
     const aside = new Aside()
-    hideSettingsSectionRows(aside, new Set(['MCP', 'CLI']))
-    assert.ok(aside.visible().includes('Keymap'))
+    hideSettingsSectionRows(aside, new Set(TABLET_HIDDEN_SECTIONS))
+    assert.deepEqual(aside.visible(), ['Appearance', 'Typography', 'Editor', 'Tasks', 'Keymap', 'Vault', 'Cloud', 'Templates', 'About'])
+  })
+
+  it('knows the search result id of every section it hides', () => {
+    for (const label of PHONE_HIDDEN_SECTIONS) assert.ok(HIDDEN_SECTION_IDS[label], label)
+    // The id outlived the label: core 2.96 renamed MCP to Connectors, not `mcp`.
+    assert.equal(HIDDEN_SECTION_IDS.Connectors, 'mcp')
   })
 })
 
@@ -83,7 +92,7 @@ describe('the Settings mobilizer', () => {
   })
 })
 
-const PHONE_SECTION_IDS = new Set(['mcp', 'cli', 'keymaps'])
+const PHONE_SECTION_IDS = new Set(PHONE_HIDDEN_SECTIONS.map((label) => HIDDEN_SECTION_IDS[label]!))
 const PHONE_TABS = new Set(PHONE_HIDDEN_SUB_TABS)
 const TABLET_TABS = new Set(TABLET_HIDDEN_SUB_TABS)
 
@@ -138,12 +147,12 @@ describe('isHiddenSettingResult', () => {
 
   it('keeps Vim and Folders results on an iPad in a Split View narrow enough for the phone layout', () => {
     // The phone layout (`.zn-phone`) with the iPad's hidden sections and sub-tabs.
-    const ipadSections = new Set(['mcp', 'cli'])
+    const ipadSections = new Set(TABLET_HIDDEN_SECTIONS.map((label) => HIDDEN_SECTION_IDS[label]!))
     assert.equal(isHiddenSettingResult('editor', 'Vim mode', ipadSections, true, TABLET_TABS), false)
     assert.equal(isHiddenSettingResult('editor', 'Exit insert mode with', ipadSections, true, TABLET_TABS), false)
     assert.equal(isHiddenSettingResult('vault', 'Inbox label', ipadSections, true, TABLET_TABS), false)
     // What the narrow window does hide still goes: the sub-tabs hidden on
-    // every device, the rows mobile.css hides in the phone layout, MCP.
+    // every device, the rows mobile.css hides in the phone layout, Connectors.
     assert.equal(isHiddenSettingResult('editor', 'Quick capture hotkey', ipadSections, true, TABLET_TABS), true)
     assert.equal(isHiddenSettingResult('appearance', 'Status bar', ipadSections, true, TABLET_TABS), true)
     assert.equal(isHiddenSettingResult('mcp', 'Review agent edits', ipadSections, true, TABLET_TABS), true)

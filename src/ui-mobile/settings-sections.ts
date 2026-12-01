@@ -1,6 +1,7 @@
 /**
- * Settings sections the phone layout keeps out of the section list (MCP, CLI,
- * and Keymap on phone hardware; see hiddenSettingsSections in MobileShell).
+ * Settings sections the phone layout keeps out of the section list
+ * (Connectors, CLI, and Keymap on phone hardware; see hiddenSettingsSections
+ * in MobileShell).
  *
  * The rows were hidden once, when the Settings panel mounted. Core rebuilds
  * the section list whenever the Settings search empties, so typing anything
@@ -10,6 +11,30 @@
  * switches. Kept apart from the DOM types so node --test covers it. Same
  * helper as the Android shell's.
  */
+
+/**
+ * The sections the shell hides: the label core draws in the section list
+ * (rows are matched by it) and the id core puts on each Settings search
+ * result (`data-settings-result-category`, core 2.69).
+ *
+ * A label is core's to change: 2.96 renamed MCP to Connectors and kept the id
+ * `mcp`, and the row, matched as "MCP", came back on phones with its desktop
+ * page behind it. settings-sections-core.test.ts now reads each pair out of
+ * the installed core, so the next rename fails at adoption.
+ */
+export const HIDDEN_SECTION_IDS: Readonly<Record<string, string>> = {
+  Connectors: 'mcp',
+  CLI: 'cli',
+  Keymap: 'keymaps'
+}
+
+/** Connectors (agent skills, MCP) and CLI are desktop-only integrations;
+ *  Keymap records hardware keyboard shortcuts, which has no meaning on a soft
+ *  keyboard. Keymap hides by DEVICE, not layout: hardware keyboards are
+ *  common on iPads, and one in a Split View window (which runs the paged
+ *  phone flow) must keep it. */
+export const TABLET_HIDDEN_SECTIONS: readonly string[] = ['Connectors', 'CLI']
+export const PHONE_HIDDEN_SECTIONS: readonly string[] = [...TABLET_HIDDEN_SECTIONS, 'Keymap']
 
 export interface SectionRow {
   readonly textContent: string | null

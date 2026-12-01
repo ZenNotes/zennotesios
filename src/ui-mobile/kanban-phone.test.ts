@@ -119,3 +119,18 @@ describe('the lanes board scrolling both ways', () => {
     assert.equal(declaration('.zn-mobile ::-webkit-scrollbar-corner', 'background'), 'transparent')
   })
 })
+
+describe('a saved Tasks filter chip on a phone', () => {
+  const tasks = core('components/TasksView.js')
+  const surfaces = shell.slice(shell.indexOf('const LONG_PRESS_SURFACES ='), shell.indexOf('function useLongPressContextMenu'))
+
+  it('core renames and deletes a saved filter only from the chip\'s right-click menu', () => {
+    assert.match(tasks, /"data-saved-filter": name,[^]{0,800}onContextMenu: \(e\) => openSavedFilterMenu\(e, name\)/)
+    assert.match(tasks, /label: 'Rename…'/)
+    assert.match(tasks, /label: 'Delete'/)
+  })
+
+  it('a long-press on a chip opens that menu', () => {
+    assert.match(surfaces, /\[data-saved-filter\]/)
+  })
+})
