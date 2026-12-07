@@ -9,7 +9,10 @@ import Capacitor
 class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        // Override point for customization after application launch.
+        // The app-opening intents (Shortcuts, the Control Center control)
+        // run here, after launch, and hand their link to the same delivery
+        // a widget's URL open takes.
+        ZenAppRoute.open = { url in SceneDelegate.deliver(url) }
         return true
     }
 

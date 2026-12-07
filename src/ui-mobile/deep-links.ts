@@ -130,6 +130,10 @@ async function run(link: WidgetLink): Promise<void> {
       // The ⊕ sheet's "New note" (commands.ts `note.new.inbox`).
       await runAppCommand('note.new.inbox')
       return
+    case 'quick':
+      // The ⊕ sheet's "Quick note" (commands.ts `note.new.quick`).
+      await runAppCommand('note.new.quick')
+      return
     case 'open':
       // A widget opens a note to be read: no keyboard until a tap asks for it.
       if (hasNote(s, link.path)) await openToRead(() => openNote(link.path))
