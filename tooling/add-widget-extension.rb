@@ -1,6 +1,7 @@
 # Wires the ZenWidgets WidgetKit extension target into the Capacitor-generated
 # Xcode project (Home Screen / Lock Screen widgets, ios/App/ZenWidgets), and
-# adds the app-side WidgetBridgePlugin.swift to the App target. Mirrors
+# adds the app-side WidgetBridgePlugin.swift and ZenAppShortcuts.swift to the
+# App target. Mirrors
 # add-share-extension.rb. Idempotent: safe to re-run (skips work that's
 # already done). Re-run it if the Xcode project is ever regenerated.
 #
@@ -30,19 +31,23 @@ SOURCES = %w[
   CalendarWidget.swift
   CalendarWidgetIntents.swift
   WidgetActionLog.swift
+  QuickNoteIntent.swift
+  QuickNoteControl.swift
 ].freeze
 # Extension sources the app compiles too: the Calendar widget's tap log
 # (WidgetBridgePlugin reads and prunes it) and its App Intents, which Apple
-# asks to be in the app target as well as the extension.
+# asks to be in the app target as well as the extension, and the Quick Note
+# intent, which the control declares and the app performs.
 SHARED_SOURCES = %w[
   CalendarWidgetIntents.swift
   WidgetActionLog.swift
+  QuickNoteIntent.swift
 ].freeze
 
 # --- App target: the publisher plugin --------------------------------------
 
 app_group = project.main_group['App']
-%w[WidgetBridgePlugin.swift].each do |name|
+%w[WidgetBridgePlugin.swift ZenAppShortcuts.swift].each do |name|
   next if app_group.files.any? { |f| f.display_name == name }
   ref = app_group.new_reference(name)
   app_target.add_file_references([ref])

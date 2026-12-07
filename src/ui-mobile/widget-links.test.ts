@@ -4,6 +4,8 @@ import { isIsoDay, isSafeVaultPath, parseWidgetLink } from './widget-links.ts'
 
 test('the action links parse by host', () => {
   assert.deepEqual(parseWidgetLink('zennotes://new'), { kind: 'new' })
+  assert.deepEqual(parseWidgetLink('zennotes://quick'), { kind: 'quick' })
+  assert.deepEqual(parseWidgetLink('zennotes://Quick'), { kind: 'quick' })
   assert.deepEqual(parseWidgetLink('zennotes://tasks'), { kind: 'tasks' })
   assert.deepEqual(parseWidgetLink('zennotes://home'), { kind: 'home' })
   assert.deepEqual(parseWidgetLink('  zennotes://NEW  '), { kind: 'new' })

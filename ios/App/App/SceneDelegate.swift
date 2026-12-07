@@ -18,7 +18,8 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
         let urlContexts = connectionOptions.urlContexts
         let userActivities = connectionOptions.userActivities
-        guard !urlContexts.isEmpty || !userActivities.isEmpty else { return }
+        let shortcutLink = connectionOptions.shortcutItem.flatMap(Self.link(for:))
+        guard !urlContexts.isEmpty || !userActivities.isEmpty || shortcutLink != nil else { return }
 
         // Cold launch from a URL. The bridge's plugins do not exist until the
         // bridge view controller has loaded, so an `.capacitorOpenURL` posted
@@ -33,6 +34,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
                 self.pendingLaunchObserver = nil
             }
             self.scene(scene, openURLContexts: urlContexts)
+            if let shortcutLink {
+                Self.deliver(shortcutLink)
+            }
             for activity in userActivities {
                 self.scene(scene, continue: activity)
             }
@@ -41,13 +45,36 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
         for context in URLContexts {
-            // Widget taps (zennotes:// links) are remembered for the WebView to
-            // consume at boot; see WidgetBridgePlugin.consumeLaunchLink.
-            WidgetBridgePlugin.stashLaunchLink(context.url)
-            _ = ApplicationDelegateProxy.shared.application(
-                UIApplication.shared, open: context.url, options: Self.openURLOptions(context.options)
-            )
+            Self.deliver(context.url, options: Self.openURLOptions(context.options))
         }
+    }
+
+    /// The app icon's quick action while the app is running; a cold launch
+    /// from one arrives in `connectionOptions.shortcutItem` instead.
+    func windowScene(_ windowScene: UIWindowScene, performActionFor shortcutItem: UIApplicationShortcutItem, completionHandler: @escaping (Bool) -> Void) {
+        guard let link = Self.link(for: shortcutItem) else {
+            completionHandler(false)
+            return
+        }
+        Self.deliver(link)
+        completionHandler(true)
+    }
+
+    /// Info.plist `UIApplicationShortcutItems` type → the link it runs.
+    private static func link(for shortcutItem: UIApplicationShortcutItem) -> URL? {
+        switch shortcutItem.type {
+        case "md.zennotes.quick-note": return ZenAppRoute.quickNote
+        default: return nil
+        }
+    }
+
+    /// Every zennotes:// link that reaches the app, from a URL open, a quick
+    /// action or an intent. It is remembered for the WebView to consume at
+    /// boot (WidgetBridgePlugin.consumeLaunchLink) and fed to Capacitor's
+    /// proxy, which a running WebView hears as `appUrlOpen`.
+    static func deliver(_ url: URL, options: [UIApplication.OpenURLOptionsKey: Any] = [:]) {
+        WidgetBridgePlugin.stashLaunchLink(url)
+        _ = ApplicationDelegateProxy.shared.application(UIApplication.shared, open: url, options: options)
     }
 
     func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
