@@ -1546,6 +1546,7 @@ const DESKTOP_ONLY_COMMAND_TITLES = [
  *  Bar would change nothing: the phone draws its strip only while Cloud needs
  *  attention (its Settings row hides in mobile.css for the same reason). */
 const PHONE_LAYOUT_HIDDEN_COMMAND_TITLES = [
+  'Customize Note Toolbar', // The phone uses the note action sheet instead.
   'Split Right',
   'Split Down',
   'Switch to Split Mode',
