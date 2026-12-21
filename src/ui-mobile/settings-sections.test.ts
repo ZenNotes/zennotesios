@@ -110,10 +110,11 @@ class Result implements SearchResultRow {
 }
 
 describe('isHiddenSettingResult', () => {
-  it('hides the settings of a sub-tab the phone hides ("key" listed Vim and Quick capture)', () => {
-    assert.equal(isHiddenSettingResult('editor', 'Exit insert mode with', PHONE_SECTION_IDS, true, PHONE_TABS), true)
-    assert.equal(isHiddenSettingResult('editor', 'Leader key hints', PHONE_SECTION_IDS, true, PHONE_TABS), true)
-    assert.equal(isHiddenSettingResult('editor', 'Quick capture hotkey', PHONE_SECTION_IDS, true, PHONE_TABS), true)
+  it('hides the settings a phone has no page or row for ("key" listed Vim and Quick capture)', () => {
+    assert.equal(isHiddenSettingResult('vim', 'Exit insert mode with', PHONE_SECTION_IDS, true, PHONE_TABS), true)
+    assert.equal(isHiddenSettingResult('workflows', 'Event triggers', PHONE_SECTION_IDS, true, PHONE_TABS), true)
+    assert.equal(isHiddenSettingResult('vault', 'ripgrep binary path', PHONE_SECTION_IDS, true, PHONE_TABS), true)
+    assert.equal(isHiddenSettingResult('quick-notes', 'Quick capture hotkey', PHONE_SECTION_IDS, true, PHONE_TABS), true)
     assert.equal(isHiddenSettingResult('vault', 'Inbox label', PHONE_SECTION_IDS, true, PHONE_TABS), true)
   })
 
@@ -125,11 +126,11 @@ describe('isHiddenSettingResult', () => {
   it('keeps the results of visible sections and rows', () => {
     assert.equal(isHiddenSettingResult('appearance', 'Nested tags (tree view)', PHONE_SECTION_IDS, true, PHONE_TABS), false)
     assert.equal(isHiddenSettingResult('cloud', 'End-to-end encryption', PHONE_SECTION_IDS, true, PHONE_TABS), false)
-    assert.equal(isHiddenSettingResult('editor', 'Quick Note prefix', PHONE_SECTION_IDS, true, PHONE_TABS), false)
+    assert.equal(isHiddenSettingResult('quick-notes', 'Quick Note prefix', PHONE_SECTION_IDS, true, PHONE_TABS), false)
   })
 
   it('needs the section as well as the title', () => {
-    assert.equal(isHiddenSettingResult('appearance', 'Vim mode', PHONE_SECTION_IDS, true, PHONE_TABS), false)
+    assert.equal(isHiddenSettingResult('appearance', 'Quick capture hotkey', PHONE_SECTION_IDS, true, PHONE_TABS), false)
   })
 
   it('hides the iPhone\'s Status bar and Title bar rows on a phone only', () => {
@@ -139,21 +140,21 @@ describe('isHiddenSettingResult', () => {
   })
 
   it('gives a tablet back the Vim and Folders settings but not the desktop-only ones', () => {
-    assert.equal(isHiddenSettingResult('editor', 'Vim mode', new Set(), false, TABLET_TABS), false)
+    assert.equal(isHiddenSettingResult('vim', 'Vim mode', new Set(), false, TABLET_TABS), false)
     assert.equal(isHiddenSettingResult('vault', 'Inbox label', new Set(), false, TABLET_TABS), false)
-    assert.equal(isHiddenSettingResult('editor', 'Quick capture hotkey', new Set(), false, TABLET_TABS), true)
+    assert.equal(isHiddenSettingResult('quick-notes', 'Quick capture hotkey', new Set(), false, TABLET_TABS), true)
     assert.equal(isHiddenSettingResult('about', 'Updates', new Set(), false, TABLET_TABS), true)
   })
 
   it('keeps Vim and Folders results on an iPad in a Split View narrow enough for the phone layout', () => {
     // The phone layout (`.zn-phone`) with the iPad's hidden sections and sub-tabs.
     const ipadSections = new Set(TABLET_HIDDEN_SECTIONS.map((label) => HIDDEN_SECTION_IDS[label]!))
-    assert.equal(isHiddenSettingResult('editor', 'Vim mode', ipadSections, true, TABLET_TABS), false)
-    assert.equal(isHiddenSettingResult('editor', 'Exit insert mode with', ipadSections, true, TABLET_TABS), false)
+    assert.equal(isHiddenSettingResult('vim', 'Vim mode', ipadSections, true, TABLET_TABS), false)
+    assert.equal(isHiddenSettingResult('vim', 'Exit insert mode with', ipadSections, true, TABLET_TABS), false)
     assert.equal(isHiddenSettingResult('vault', 'Inbox label', ipadSections, true, TABLET_TABS), false)
-    // What the narrow window does hide still goes: the sub-tabs hidden on
+    // What the narrow window does hide still goes: the pages hidden on
     // every device, the rows mobile.css hides in the phone layout, Connectors.
-    assert.equal(isHiddenSettingResult('editor', 'Quick capture hotkey', ipadSections, true, TABLET_TABS), true)
+    assert.equal(isHiddenSettingResult('quick-notes', 'Quick capture hotkey', ipadSections, true, TABLET_TABS), true)
     assert.equal(isHiddenSettingResult('appearance', 'Status bar', ipadSections, true, TABLET_TABS), true)
     assert.equal(isHiddenSettingResult('mcp', 'Review agent edits', ipadSections, true, TABLET_TABS), true)
     assert.equal(isHiddenSettingResult('keymaps', 'Keymap', ipadSections, true, TABLET_TABS), false)
@@ -163,9 +164,9 @@ describe('isHiddenSettingResult', () => {
 describe('hideSettingsSearchResults', () => {
   it('hides the results that lead to hidden pages and keeps the rest', () => {
     const results = [
-      new Result('editor', 'Exit insert mode with'),
-      new Result('editor', 'Quick capture hotkey'),
-      new Result('editor', 'Keep the input method out of normal mode'),
+      new Result('vim', 'Exit insert mode with'),
+      new Result('quick-notes', 'Quick capture hotkey'),
+      new Result('vim', 'Keep the input method out of normal mode'),
       new Result('cloud', 'End-to-end encryption'),
       new Result('mcp', 'Review agent edits')
     ]

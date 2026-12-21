@@ -1,6 +1,6 @@
 /**
  * Settings sections the phone layout keeps out of the section list
- * (Connectors, CLI, and Keymap on phone hardware; see hiddenSettingsSections
+ * (Connectors, CLI and Workflows; Vim and Keymap on phone hardware; see hiddenSettingsSections
  * in MobileShell).
  *
  * The rows were hidden once, when the Settings panel mounted. Core rebuilds
@@ -25,16 +25,19 @@
 export const HIDDEN_SECTION_IDS: Readonly<Record<string, string>> = {
   Connectors: 'mcp',
   CLI: 'cli',
+  Workflows: 'workflows',
+  Vim: 'vim',
   Keymap: 'keymaps'
 }
 
-/** Connectors (agent skills, MCP) and CLI are desktop-only integrations;
- *  Keymap records hardware keyboard shortcuts, which has no meaning on a soft
- *  keyboard. Keymap hides by DEVICE, not layout: hardware keyboards are
- *  common on iPads, and one in a Split View window (which runs the paged
- *  phone flow) must keep it. */
-export const TABLET_HIDDEN_SECTIONS: readonly string[] = ['Connectors', 'CLI']
-export const PHONE_HIDDEN_SECTIONS: readonly string[] = [...TABLET_HIDDEN_SECTIONS, 'Keymap']
+/** Connectors (agent skills, MCP) and CLI are desktop-only integrations, and
+ *  Workflows is not offered on mobile (the bridge stubs its methods, so the
+ *  toggle would only reveal an empty read-only canvas). Vim and Keymap are
+ *  for a hardware keyboard, and mean nothing on a soft one. Those two hide by
+ *  DEVICE, not layout: hardware keyboards are common on iPads, and one in a
+ *  Split View window (which runs the paged phone flow) must keep them. */
+export const TABLET_HIDDEN_SECTIONS: readonly string[] = ['Connectors', 'CLI', 'Workflows']
+export const PHONE_HIDDEN_SECTIONS: readonly string[] = [...TABLET_HIDDEN_SECTIONS, 'Vim', 'Keymap']
 
 export interface SectionRow {
   readonly textContent: string | null
@@ -59,9 +62,9 @@ export function hideSettingsSectionRows(aside: SectionList, hidden: ReadonlySet<
  *
  * Core lists the matching settings of every section and sub-tab, the hidden
  * ones too, and marks each result only with its section
- * (`data-settings-result-category`). A result for a hidden sub-tab (Vim,
- * Quick capture, Search, Workflows, Folders) or a hidden row opened a page
- * without it: "key" offered Exit insert mode with and Quick capture hotkey.
+ * (`data-settings-result-category`). A result for a hidden sub-tab (Search,
+ * Folders) or a hidden row opened a page without it: "key" offered Quick
+ * capture hotkey.
  * With no sub-tab or setting marker on the result, these are matched by
  * section and title, copied from core's subTabs searchIds and from the rows
  * mobile.css hides (settings-sections.test.ts checks every title is still
@@ -71,11 +74,11 @@ export function hideSettingsSectionRows(aside: SectionList, hidden: ReadonlySet<
 /**
  * The Settings sub-tabs the shell hides, by device (hiddenSubTabTitles in
  * MobileShell reads these). By device, not by window width: an iPad keeps
- * Vim and Folders even in a Split View narrow enough for the phone layout,
- * so the results for their settings stay too.
+ * Folders even in a Split View narrow enough for the phone layout, so the
+ * results for its settings stay too.
  */
-export const TABLET_HIDDEN_SUB_TABS: readonly string[] = ['Search', 'Quick capture', 'Workflows']
-export const PHONE_HIDDEN_SUB_TABS: readonly string[] = [...TABLET_HIDDEN_SUB_TABS, 'Vim', 'Folders']
+export const TABLET_HIDDEN_SUB_TABS: readonly string[] = ['Search']
+export const PHONE_HIDDEN_SUB_TABS: readonly string[] = [...TABLET_HIDDEN_SUB_TABS, 'Folders']
 
 export interface HiddenSettingResult {
   /** The result's section, as `data-settings-result-category` names it. */
@@ -85,8 +88,8 @@ export interface HiddenSettingResult {
    *  in the desktop layout shows it. */
   readonly phoneOnly?: boolean
   /** A setting on this sub-tab: hidden exactly when the shell hides the tab
-   *  (hiddenSubTabTitles), so an iPad in Split View, which keeps Vim and
-   *  Folders, keeps their results too. */
+   *  (hiddenSubTabTitles), so an iPad in Split View, which keeps Folders,
+   *  keeps its results too. */
   readonly tab?: string
 }
 
@@ -98,25 +101,13 @@ const onTab = (tab: string, category: string, titles: string[]): HiddenSettingRe
   titles.map((title) => ({ category, title, tab }))
 
 export const HIDDEN_SETTING_RESULTS: readonly HiddenSettingResult[] = [
-  // The sub-tabs the shell hides (Editor's Search, Quick capture, Workflows
-  // and Vim, Vault's Folders), each whenever that tab is hidden.
-  ...onTab('Search', 'editor', ['Show tagged blocks in note search', 'Vault text search backend', 'ripgrep binary path', 'fzf binary path']),
-  ...onTab('Quick capture', 'editor', ['Quick capture hotkey']),
-  ...onTab('Workflows', 'editor', ['Workflows', 'Event triggers', 'Built-in recipes', 'Guided tutorial']),
+  // The sub-tabs the shell hides (Vault's Search and Folders), each whenever
+  // that tab is hidden.
+  ...onTab('Search', 'vault', ['Show tagged blocks in note search', 'Vault text search backend', 'ripgrep binary path', 'fzf binary path']),
   // Rows mobile.css hides at any width.
   ...always('about', ['Updates']),
+  ...always('quick-notes', ['Quick capture hotkey']),
   ...always('appearance', ['Use theme for PDF export']),
-  ...onTab('Vim', 'editor', [
-    'Vim mode',
-    'Wrapped line motions',
-    'Exit insert mode with',
-    'Sync clipboard with Vim registers',
-    'Keep the input method out of normal mode',
-    'Leader key hints',
-    'Leader hint behavior',
-    'Leader hint duration',
-    'Scroll offset'
-  ]),
   ...onTab('Folders', 'vault', [
     'Inbox label',
     'Quick Notes label',

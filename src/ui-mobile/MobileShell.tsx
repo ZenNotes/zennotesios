@@ -23,7 +23,7 @@ import { CLOSE_CALENDAR_SHEET_EVENT, SHOW_CALENDAR_EVENT, requestCalendar, type 
 import { useEditorPresentation, setEditorMode, hasEditorSelection, runEditorCommand } from '@zennotes/app-core/editor'
 import { getTasksSnapshot, moveTaskToColumn, type KanbanGroupBy } from '@zennotes/app-core/tasks'
 import { runAppCommand, showCommandPalette, showSearch, showTemplates, showOutline } from '@zennotes/app-core/commands'
-import { openNote, openWikilink, openTodayDailyNote } from '@zennotes/app-core/navigation'
+import { openAppPage, openNote, openWikilink, openTodayDailyNote } from '@zennotes/app-core/navigation'
 import { requestTrashNote } from '@zennotes/app-core/notes'
 import { getGesturePrefs, setGesturePrefs, type GesturePrefs, type PullAction, type SwipeAction } from './gestures'
 import { MobileEditorToolbar } from './EditorToolbar'
@@ -119,6 +119,7 @@ const ICONS = {
   capture: 'M12 5v14M5 12h14',
   // The drawer's Quick Notes and Tasks faces, so a create reads as its home.
   quick: 'M13 2L4.5 12.5H11L10 22l8.5-10.5H12L13 2',
+  oneLine: 'M7 4h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2M9 12h6',
   task: 'M9 11l3 3L22 4M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11',
   search: 'M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z',
   more: 'M5.5 12h.01M12 12h.01M18.5 12h.01',
@@ -344,7 +345,7 @@ function ActionSheet({ onClose }: { onClose: () => void }): React.JSX.Element {
  * as desktop's folder menu does.
  */
 function CreateSheet({ onClose }: { onClose: () => void }): React.JSX.Element {
-  const dailyEnabled = useSettingsSnapshot().dailyNotesEnabled
+  const { dailyNotesEnabled: dailyEnabled, oneLineEnabled } = useSettingsSnapshot()
   const run = (fn: () => unknown): void => {
     onClose()
     window.setTimeout(() => void fn(), 30)
@@ -393,6 +394,16 @@ function CreateSheet({ onClose }: { onClose: () => void }): React.JSX.Element {
               >
                 <Icon d={ICONS.calendar} />
                 Daily note
+              </button>
+            )}
+            {oneLineEnabled && (
+              <button
+                type="button"
+                className="zn-mobile-sheet-row"
+                onClick={() => run(() => openAppPage('one-line'))}
+              >
+                <Icon d={ICONS.oneLine} />
+                New line
               </button>
             )}
             <button
@@ -1859,7 +1870,7 @@ function useDrawerAutoClose(): void {
 // paged flow (section list → detail with a back button). The dialog is a CSS
 // grid of <aside> (nav) + content; mobile.css shows one pane at a time based
 // on data-zn-view, and this hook drives the attribute + injects the back
-// button. Desktop-only sections (Connectors, CLI) are hidden by label.
+// button. Desktop-only sections (Connectors, CLI, Workflows) are hidden by label.
 // ---------------------------------------------------------------------------
 
 // Which sections, and why by device: settings-sections.ts.
@@ -1868,13 +1879,8 @@ function hiddenSettingsSections(): Set<string> {
 }
 
 /** Sub-tabs that are desktop features: 'Search' (ripgrep/fzf binaries don't
- *  exist on iOS), 'Quick capture' (its only content is the system-wide
- *  hotkey recorder — no iOS equivalent) and 'Workflows' (not offered on
- *  mobile — the bridge stubs its methods, so the toggle would only reveal an
- *  empty read-only canvas) everywhere; 'Vim' (soft keyboards can't do
- *  modal editing) and 'Folders' (renaming system folders — the Vault sub-tab
- *  titled 'System' before the 2.13 settings reorg) on phone hardware; iPads
- *  keep those two in any window size. */
+ *  exist on iOS) everywhere, and 'Folders' (renaming system folders) on phone
+ *  hardware; iPads keep that one in any window size. */
 function hiddenSubTabTitles(): Set<string> {
   return new Set(isPhoneDevice() ? PHONE_HIDDEN_SUB_TABS : TABLET_HIDDEN_SUB_TABS)
 }
@@ -1888,8 +1894,8 @@ function hiddenSubTabTitles(): Set<string> {
 function cleanSettingsContent(panel: HTMLElement): void {
   // Settings search lists the settings of every section and sub-tab, the
   // hidden ones too: "review" offered Review agent edits and a tap opened the
-  // Connectors page the section list hides; "key" offered the Vim and Quick capture
-  // settings whose sub-tabs are hidden. Hide every result that opens a hidden
+  // Connectors page the section list hides; "key" offered the Vim settings
+  // and Quick capture hotkey, which are hidden too. Hide every result that opens a hidden
   // section, sub-tab or row (settings-sections.ts).
   const phone = isPhoneWidth()
   const hiddenSectionIds = new Set([...hiddenSettingsSections()].map((label) => HIDDEN_SECTION_IDS[label]))
