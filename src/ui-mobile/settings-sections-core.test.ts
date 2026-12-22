@@ -35,6 +35,10 @@ function settingTitle(id: string): string | null {
   const match = modal.match(new RegExp(`id: "${id}",\\s*\\n\\s*title: ([^\\n]+)`))
   if (!match) return null
   const title = match[1]!.trim().replace(/,$/, '')
+  // `appInfo.runtime !== "desktop" ? "Title bar" : ...`: core 2.102 names the
+  // phones' title first, since Minimal gives the desktop a second one.
+  const first = title.match(/^appInfo\.runtime !== "desktop" \? "([^"]+)" :/)
+  if (first) return first[1]!
   const runtime = title.match(/\? "[^"]+" : "([^"]+)"$/)
   return runtime ? runtime[1]! : JSON.parse(title)
 }
