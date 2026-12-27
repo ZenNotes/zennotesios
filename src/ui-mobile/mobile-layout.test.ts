@@ -206,3 +206,7 @@ test('a Settings page scrolls to the screen edge on a phone, and its end clears 
   assert.equal(declaration(page, 'padding-bottom'), '0')
   assert.equal(declaration(`${page} .overflow-y-auto.px-7.py-6::after`, 'height'), 'env(safe-area-inset-bottom)')
 })
+
+test("the drawer's divider keeps a pixel clear of the list, whose rows round up over it", () => {
+  assert.equal(declaration('.zn-phone .zn-mobile-drawer-footer', 'margin-top'), '1px')
+})

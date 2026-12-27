@@ -1355,11 +1355,10 @@
   }
 }
 
-/* Raised over the list: a row paints its own background, and one scrolled to
-   the edge covered the middle of the divider. */
+/* The pixel above keeps the divider visible. The list ends between two device
+   pixels and WebKit rounds its rows up, over the one line a hairline has. */
 .zn-phone .zn-mobile-drawer-footer {
-  position: relative;
-  z-index: 1;
+  margin-top: 1px;
   display: flex;
   gap: 0.25rem;
   border-top: 0.5px solid rgb(var(--z-bg-4) / 0.6);
