@@ -714,10 +714,72 @@
   display: block;
 }
 
-/* The desktop window title bar is redundant on a phone (vault name lives in
-   the drawer, note title in the pane header). */
-.zn-mobile.zn-phone .glass-titlebar {
+/* The desktop window title bar is redundant on every device here: a phone has
+   the vault's name in the drawer and the note's title in the pane header, and
+   an iPad names the note in its tab and in the path under it. With the
+   system's status bar above it, an iPad gave its top 76pt to a third copy. */
+.zn-mobile .glass-titlebar {
   display: none;
+}
+
+/* ---- iPad: the bottom edge ------------------------------------------------
+   Core pads the whole frame by the home indicator, which left a blank strip
+   under the sidebar and the page. As on the phone, the frame runs to the
+   screen edge and whatever ends there clears the indicator itself: a view's
+   scroller by ending with the inset, a bar by a small lift. The inset is 0 on
+   an iPad with a Home button, and so is everything below.
+   The variable sits on the workspace row, not the shell, so the dialogs and
+   palettes beside it get no clearance they do not need. */
+.zn-mobile:not(.zn-phone) .zn-app-shell {
+  padding-bottom: 0;
+}
+
+.zn-mobile:not(.zn-phone) .zn-app-shell > .flex-1 {
+  --zn-shell-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.zn-mobile:not(.zn-phone) .zn-app-shell > .flex-1 [class~='flex-1'][class*='overflow-y-auto']::after,
+.zn-mobile:not(.zn-phone) .zn-app-shell > .flex-1 [class~='flex-1'][class~='overflow-auto']::after,
+.zn-mobile:not(.zn-phone) .zn-app-shell > .flex-1 [data-preview-scroll]::after {
+  content: '';
+  display: block;
+  flex: none;
+  grid-column: 1 / -1;
+  height: var(--zn-shell-bottom);
+}
+
+/* These end above something else: the sidebar's list above its footer, the
+   panes above the status bar, a board's card list inside its column, and
+   everything while the keyboard covers the indicator. */
+.zn-mobile:not(.zn-phone) .zn-app-shell .zn-sidebar-scroll,
+.zn-mobile:not(.zn-phone) .zn-app-shell :has(> div.h-8.shrink-0.justify-between.text-xs),
+.zn-mobile:not(.zn-phone) .zn-app-shell [data-kanban-column-id],
+.zn-mobile:not(.zn-phone) .zn-app-shell [data-db-board-column],
+.zn-mobile.zn-kb-open:not(.zn-phone) .zn-app-shell > .flex-1 {
+  --zn-shell-bottom: 0px;
+}
+
+.zn-mobile:not(.zn-phone) .zn-app-shell [class*='overflow-x-auto']:has(> [data-kanban-column-id]) {
+  padding-bottom: max(0.75rem, var(--zn-shell-bottom, 0px));
+}
+
+.zn-mobile:not(.zn-phone) .zn-app-shell [class*='overflow-x-auto']:has(> [data-db-board-column]) {
+  padding-bottom: max(1rem, var(--zn-shell-bottom, 0px));
+}
+
+/* Vim's command line, the last line of the page with no status bar under it. */
+.zn-mobile:not(.zn-phone) .zn-app-shell .cm-panels-bottom {
+  padding-bottom: var(--zn-shell-bottom, 0px);
+}
+
+/* The indicator's line starts 13pt up. The status bar and the Minimal
+   sidebar's last line (its icons, or from core 2.102.1 the vault's name)
+   hold their text in the middle of a short row, so half a rem lifts it
+   clear. The Default sidebar's footer is tall enough as it is. */
+.zn-mobile:not(.zn-phone) .zn-app-shell div.h-8.shrink-0.justify-between.text-xs,
+.zn-mobile:not(.zn-phone) .zn-app-shell [data-sidebar-vault-line],
+.zn-mobile:not(.zn-phone) .zn-app-shell [data-sidebar-icon-line]:not(:has(~ [data-sidebar-vault-line])) {
+  margin-bottom: min(0.5rem, env(safe-area-inset-bottom, 0px));
 }
 
 /* One line a day: its day arrows end at the right edge, under the circle. */
@@ -727,7 +789,10 @@
 
 /* Desktop tab strip → hidden; open notes are reachable via the ••• sheet
    ("Open notes") and the buffer palette. */
-.zn-mobile.zn-phone .glass-header:has(.workspace-tab-strip) {
+/* The exception is a narrow iPad window with the Minimal interface: there the
+   strip is the note's only header, with Back, its name and its tools. An
+   iPhone never has Minimal (index.html). */
+.zn-mobile.zn-phone .glass-header:has(.workspace-tab-strip):not(:has([data-note-tools])) {
   display: none;
 }
 
@@ -1290,7 +1355,11 @@
   }
 }
 
+/* Raised over the list: a row paints its own background, and one scrolled to
+   the edge covered the middle of the divider. */
 .zn-phone .zn-mobile-drawer-footer {
+  position: relative;
+  z-index: 1;
   display: flex;
   gap: 0.25rem;
   border-top: 0.5px solid rgb(var(--z-bg-4) / 0.6);
@@ -1540,6 +1609,20 @@
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
     env(safe-area-inset-left);
   animation: zn-sheet-up 0.26s cubic-bezier(0.32, 0.72, 0.22, 1);
+}
+
+/* A section's page scrolls to the screen edge and ends clear of the home
+   indicator,
+   instead of being cut off above a blank strip. The list page keeps its
+   padding: its last line is a fixed note. */
+.zn-mobile.zn-phone [data-zn-settings][data-zn-view='detail'] {
+  padding-bottom: 0;
+}
+
+.zn-mobile.zn-phone [data-zn-settings][data-zn-view='detail'] .overflow-y-auto.px-7.py-6::after {
+  content: '';
+  display: block;
+  height: env(safe-area-inset-bottom);
 }
 
 .zn-mobile.zn-phone [data-zn-settings] > aside {
@@ -2033,12 +2116,18 @@
   display: none !important;
 }
 
-/* The title bar is always hidden on phones (.glass-titlebar above), so its
-   switch would change nothing there; iPad show the bar and keep it. The
-   status bar is the same: a phone draws its strip only while Cloud needs
-   attention, whatever the Status bar switch says (core 2.79). */
-.zn-mobile.zn-phone [data-settings-search-id='window-title-bar'],
+/* The title bar is always hidden (.glass-titlebar above), so its switch
+   would change nothing. The status bar is the same on phones: a phone draws
+   its strip only while Cloud needs attention, whatever the Status bar switch
+   says (core 2.79). An iPad shows that bar and keeps its switch. */
+.zn-mobile [data-settings-search-id='window-title-bar'],
 .zn-mobile.zn-phone [data-settings-search-id='status-bar'] {
+  display: none !important;
+}
+
+/* Minimal rearranges the desktop bars; the phone layout has its own. Core
+   leaves the choice out for a phone, but takes this app for a Mac. */
+.zn-mobile.zn-phone [data-settings-search-id='interface-style'] {
   display: none !important;
 }
 

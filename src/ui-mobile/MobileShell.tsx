@@ -1596,7 +1596,13 @@ const PHONE_LAYOUT_HIDDEN_COMMAND_TITLES = [
  *  uneditable canvas. ('New Drawing' also catches 'Embed New Drawing' via
  *  the .includes row match; 'Embed Existing Drawing…' stays, embeds
  *  render.) iPads keep these even in a Split View phone-layout window. */
-const PHONE_DEVICE_HIDDEN_COMMAND_TITLES = ['New Drawing', 'Embed New Drawing']
+const PHONE_DEVICE_HIDDEN_COMMAND_TITLES = [
+  'New Drawing',
+  'Embed New Drawing',
+  // Minimal would take the note's header, and Back with it (index.html).
+  'Interface: Minimal',
+  'Interface: Default'
+]
 
 function useDesktopCommandCleanup(): void {
   useEffect(() => {

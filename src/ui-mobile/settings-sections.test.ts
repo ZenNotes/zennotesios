@@ -133,10 +133,16 @@ describe('isHiddenSettingResult', () => {
     assert.equal(isHiddenSettingResult('appearance', 'Quick capture hotkey', PHONE_SECTION_IDS, true, PHONE_TABS), false)
   })
 
-  it('hides the iPhone\'s Status bar and Title bar rows on a phone only', () => {
+  it('hides the Status bar row on a phone only, and the Title bar row everywhere', () => {
     assert.equal(isHiddenSettingResult('appearance', 'Status bar', PHONE_SECTION_IDS, true, PHONE_TABS), true)
     assert.equal(isHiddenSettingResult('appearance', 'Title bar', PHONE_SECTION_IDS, true, PHONE_TABS), true)
     assert.equal(isHiddenSettingResult('appearance', 'Status bar', new Set(), false, TABLET_TABS), false)
+    assert.equal(isHiddenSettingResult('appearance', 'Title bar', new Set(), false, TABLET_TABS), true)
+  })
+
+  it('offers the Interface choice on a tablet and not on a phone', () => {
+    assert.equal(isHiddenSettingResult('appearance', 'Interface', PHONE_SECTION_IDS, true, PHONE_TABS), true)
+    assert.equal(isHiddenSettingResult('appearance', 'Interface', new Set(), false, TABLET_TABS), false)
   })
 
   it('gives a tablet back the Vim and Folders settings but not the desktop-only ones', () => {

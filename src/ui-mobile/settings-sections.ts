@@ -107,7 +107,7 @@ export const HIDDEN_SETTING_RESULTS: readonly HiddenSettingResult[] = [
   // Rows mobile.css hides at any width.
   ...always('about', ['Updates']),
   ...always('quick-notes', ['Quick capture hotkey']),
-  ...always('appearance', ['Use theme for PDF export']),
+  ...always('appearance', ['Use theme for PDF export', 'Title bar']),
   ...onTab('Folders', 'vault', [
     'Inbox label',
     'Quick Notes label',
@@ -122,7 +122,7 @@ export const HIDDEN_SETTING_RESULTS: readonly HiddenSettingResult[] = [
   // Rows mobile.css hides on phones. The iPhone hides Status bar too: its
   // strip shows only while Cloud needs attention, whatever the switch says.
   ...phoneOnly('vault', ['Primary notes location', 'View settings', 'Default drawings location']),
-  ...phoneOnly('appearance', ['Dark sidebar', 'Sidebar arrows', 'Title bar', 'Status bar'])
+  ...phoneOnly('appearance', ['Dark sidebar', 'Sidebar arrows', 'Status bar', 'Interface'])
 ]
 
 export interface SearchResultRow {

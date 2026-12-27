@@ -104,6 +104,54 @@ test('views run under the home indicator and their scrollers end clear of it', (
   assert.ok(row, 'the Cloud row pads the home indicator itself')
 })
 
+// Minimal folds the note's header into the tab strip, which the phone layout
+// hides: on an iPhone that left a note with no Back and no name.
+test('Minimal never takes the note header away in the phone layout', () => {
+  const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8')
+  const boot = /<script>([^]*?)<\/script>/.exec(html)![1]!
+  const launch = (width: number, height: number, layout?: string): string => {
+    const store = new Map([['zen:prefs:v2', JSON.stringify({ interfaceStyle: 'minimal', vimMode: true })]])
+    if (layout) store.set('zn:layout-mode', layout)
+    new Function('localStorage', 'screen', 'window', 'document', boot)(
+      { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v) },
+      { width, height },
+      { matchMedia: () => ({ matches: true }) },
+      { documentElement: { dataset: {} } }
+    )
+    const prefs = JSON.parse(store.get('zen:prefs:v2')!)
+    assert.equal(prefs.vimMode, true, 'the other choices stay')
+    return prefs.interfaceStyle
+  }
+  assert.equal(launch(402, 874), 'default')
+  assert.equal(launch(874, 402), 'default')
+  assert.equal(launch(744, 1133), 'minimal')
+  assert.equal(launch(402, 874, 'desktop'), 'minimal')
+  // A narrow iPad window keeps Minimal, and with it the strip that is its header.
+  assert.equal(
+    declaration('.zn-mobile.zn-phone .glass-header:has(.workspace-tab-strip):not(:has([data-note-tools]))', 'display'),
+    'none'
+  )
+  const shell = readFileSync(new URL('./MobileShell.tsx', import.meta.url), 'utf8')
+  for (const title of ['Interface: Minimal', 'Interface: Default']) assert.ok(shell.includes(`'${title}'`), title)
+})
+
+// An iPad named the open note three times, once in a bar of its own under the
+// status bar, and core's frame padding left a blank strip along the bottom.
+test('an iPad gives the title bar and the home indicator strip back to the page', () => {
+  assert.equal(declaration('.zn-mobile .glass-titlebar', 'display'), 'none')
+  assert.equal(declaration(".zn-mobile [data-settings-search-id='window-title-bar']", 'display'), 'none')
+
+  const shell = '.zn-mobile:not(.zn-phone) .zn-app-shell'
+  assert.equal(declaration(shell, 'padding-bottom'), '0')
+  assert.equal(declaration(`${shell} > .flex-1`, '--zn-shell-bottom'), 'env(safe-area-inset-bottom, 0px)')
+  assert.equal(declaration(`${shell} > .flex-1 [data-preview-scroll]::after`, 'height'), 'var(--zn-shell-bottom)')
+  // Lists that end above a bar are already clear of the indicator.
+  const statusBar = 'div.h-8.shrink-0.justify-between.text-xs'
+  assert.equal(declaration(`${shell} .zn-sidebar-scroll`, '--zn-shell-bottom'), '0px')
+  assert.equal(declaration(`${shell} :has(> ${statusBar})`, '--zn-shell-bottom'), '0px')
+  assert.ok(declaration(`${shell} ${statusBar}`, 'margin-bottom')?.includes('safe-area-inset-bottom'))
+})
+
 test('a select row stacked in a column keeps its height; one on a toolbar line still fills it', () => {
   assert.equal(declaration('.zn-mobile.zn-phone .zn-app-shell div:has(> select)', 'flex'), '1')
   assert.equal(declaration('.zn-mobile.zn-phone .zn-app-shell .flex-col > div:has(> select)', 'flex'), 'none')
@@ -151,4 +199,10 @@ test('the Cloud footer shows while a sign-in is connecting, so its Cancel can be
     assert.match(selector, /\[data-cloud-sync-phase='connecting'\]/)
     assert.match(selector, /\[data-cloud-sync-phase='attention'\]/)
   }
+})
+
+test('a Settings page scrolls to the screen edge on a phone, and its end clears the bar there', () => {
+  const page = ".zn-mobile.zn-phone [data-zn-settings][data-zn-view='detail']"
+  assert.equal(declaration(page, 'padding-bottom'), '0')
+  assert.equal(declaration(`${page} .overflow-y-auto.px-7.py-6::after`, 'height'), 'env(safe-area-inset-bottom)')
 })

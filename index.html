@@ -30,6 +30,23 @@
             )
           }
         } catch (e) {}
+        // The phone layout has no Minimal interface: it folds the note's
+        // header into a tab strip that layout does not draw, so Back and the
+        // note's name were gone. 1.52.0 offered it in Settings. The same
+        // cutoff as isPhoneDevice (viewport.ts); an iPad, and an iPhone set to
+        // the Desktop layout, keep the choice.
+        try {
+          var saved = JSON.parse(localStorage.getItem(KEY) || '{}')
+          if (
+            saved.interfaceStyle === 'minimal' &&
+            localStorage.getItem('zn:layout-mode') !== 'desktop' &&
+            screen.width > 0 &&
+            Math.min(screen.width, screen.height) < 600
+          ) {
+            saved.interfaceStyle = 'default'
+            localStorage.setItem(KEY, JSON.stringify(saved))
+          }
+        } catch (e) {}
         // Theme attributes before first paint so dark users never see a flash.
         var themeId = 'dark-hard'
         var themeMode = 'dark'
