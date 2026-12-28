@@ -3,6 +3,7 @@ import { createRequire } from 'node:module'
 import { zenNotesAssets } from '@zennotes/app-core/vite'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
+import { olderSafari } from './tooling/older-safari.mjs'
 
 const ROOT = import.meta.dirname
 
@@ -82,8 +83,10 @@ export default defineConfig({
       allow: [ROOT]
     }
   },
-  plugins: [...zenNotesAssets({ harper: false }), react(), tikzjaxFromPortableVault()],
+  plugins: [...zenNotesAssets({ harper: false }), react(), tikzjaxFromPortableVault(), olderSafari()],
   build: {
+    // The deployment target. Vite's own default is Safari 16.4.
+    target: 'safari15',
     outDir: 'dist',
     emptyOutDir: true,
     chunkSizeWarningLimit: 3500,
