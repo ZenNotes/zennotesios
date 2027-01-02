@@ -39,6 +39,7 @@
 		6B30A84670984EC66F0422E2 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 6A7467BA76B7322966D7EA03 /* PrivacyInfo.xcprivacy */; };
 		7933D95CCAF6766300D6F19B /* CalendarWidgetIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B50085E6BF8C0AEEA206C86 /* CalendarWidgetIntents.swift */; };
 		7F27E55F8A0C67E2F3CD5483 /* KeepAwakePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21B90A8AE37B57CC4B9058AD /* KeepAwakePlugin.swift */; };
+		4C1D0B7E92A6F3D85E1B6A07 /* NativeRequestCookies.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A3E5F21C7D84B06A1F2E8C4 /* NativeRequestCookies.swift */; };
 		80DB78E0507751992FCE4245 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4ED02E2781BE90C097D648B8 /* WidgetKit.framework */; };
 		88E96F6793476380FB4028C7 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = D61B685B388CE720F2588065 /* PrivacyInfo.xcprivacy */; };
 		9929F4C805DC04F7A7F2058C /* WidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8EAB64B0086A91CBCB3B5802 /* WidgetSnapshot.swift */; };
@@ -104,6 +105,7 @@
 		10A78CB5D81347F3CBBC9579 /* AppUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AppUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		155E04D763AD80DA2E56D38D /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		21B90A8AE37B57CC4B9058AD /* KeepAwakePlugin.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = KeepAwakePlugin.swift; sourceTree = "<group>"; };
+		9A3E5F21C7D84B06A1F2E8C4 /* NativeRequestCookies.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NativeRequestCookies.swift; sourceTree = "<group>"; };
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
 		3175A5673A3065A7A684CC9D /* WidgetTheme.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WidgetTheme.swift; sourceTree = "<group>"; };
 		3A7702CA7CC6312CAD599CD7 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
@@ -252,6 +254,7 @@
 				9115A46C405EC261610EC467 /* CloudFileStream.swift */,
 				5636CB2F77E91CE10C3EFE52 /* BackgroundSyncPlugin.swift */,
 				21B90A8AE37B57CC4B9058AD /* KeepAwakePlugin.swift */,
+				9A3E5F21C7D84B06A1F2E8C4 /* NativeRequestCookies.swift */,
 				C0DBC735AFCA385CC29F9827 /* ZenAppShortcuts.swift */,
 			);
 			path = App;
@@ -560,6 +563,7 @@
 				FD65529207121AA61FF892C5 /* CloudFileStream.swift in Sources */,
 				34CD033D6469BD27C1F5F22B /* BackgroundSyncPlugin.swift in Sources */,
 				7F27E55F8A0C67E2F3CD5483 /* KeepAwakePlugin.swift in Sources */,
+				4C1D0B7E92A6F3D85E1B6A07 /* NativeRequestCookies.swift in Sources */,
 				7933D95CCAF6766300D6F19B /* CalendarWidgetIntents.swift in Sources */,
 				5F3188CBB861D6DF7A1A2DDC /* WidgetActionLog.swift in Sources */,
 				B8470A76ABC1C5F3C0BA2286 /* ZenAppShortcuts.swift in Sources */,
