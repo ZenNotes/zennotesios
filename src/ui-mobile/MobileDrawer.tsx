@@ -13,7 +13,7 @@ import { getBrowseSnapshot, useBrowseSnapshot, getBrowseDirectory, requestCreate
   requestCreateBrowseNote, requestRenameBrowseFolder, requestRenameBrowseDatabase, requestMoveBrowseDirectory,
   requestDeleteBrowseDirectory, openBrowseFolderGallery, createBrowseKanban } from '@zennotes/app-core/browse'
 import { useWorkspaceSnapshot, openLocalVault, pickLocalVault, refreshRemoteProfiles, connectRemoteWorkspace,
-  connectRemoteProfile, changeRemoteVaultPath, deleteRemoteProfile } from '@zennotes/app-core/workspace'
+  connectRemoteProfile, changeRemoteVaultPath, deleteRemoteProfile, editRemoteProfile } from '@zennotes/app-core/workspace'
 import { openNote, openAppPage } from '@zennotes/app-core/navigation'
 import { showSearch } from '@zennotes/app-core/commands'
 import { setSettingsVisible, useSettingsSnapshot } from '@zennotes/app-core/settings'
@@ -815,6 +815,22 @@ export function VaultsSheet({ onClose }: { onClose: () => void }): React.JSX.Ele
                     Change Vault Folder…
                   </button>
                 )}
+                <button
+                  type="button"
+                  className="zn-mobile-sheet-row"
+                  onClick={() => {
+                    const { id } = view
+                    onClose()
+                    // Address, token, extra headers (#131) and folder, in
+                    // core's own dialog: leave the sheet first, as above.
+                    window.setTimeout(() => {
+                      void editRemoteProfile(id)
+                    }, 30)
+                  }}
+                >
+                  <Icon d={D.pencil} />
+                  Edit Connection…
+                </button>
                 <button
                   type="button"
                   className="zn-mobile-sheet-row zn-danger"

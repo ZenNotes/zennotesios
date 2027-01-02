@@ -10,7 +10,8 @@
  * everything an older build wrote: Cloud state as UTF-8 files in
  * Directory.Data under the package's `zennotes-cloud-sync/` keys, remote
  * profiles in Capacitor Preferences, secrets in the Keychain under the
- * `zennotes.cloud.` prefix, the account key named by account ('labeled').
+ * `zennotes.cloud.` prefix (a saved server's extra headers included), the
+ * account key named by account ('labeled').
  */
 import { App as CapApp } from '@capacitor/app'
 import { Capacitor, CapacitorHttp, type HttpOptions } from '@capacitor/core'
@@ -79,6 +80,10 @@ function appInfo(): ZenAppInfo {
 const shell: HostShell = {
   appInfo,
   platform: 'darwin',
+  // Extra headers for a server behind an access gateway (#131): the package's
+  // remote client sends them, and the Vaults sheet's Edit Connection changes
+  // them on a saved server.
+  capabilities: { supportsRemoteHeaders: true },
   // A curated list (WebKit cannot enumerate fonts), so a font installed on
   // the device never shows up here: the Ubuntu families ship with the app
   // instead (typography-fonts.ts, public/fonts).
@@ -210,7 +215,8 @@ export async function migrateAuthStoragePrefix(): Promise<void> {
   }
 }
 
-/** The credential, the pending sign-in and the account key: the Keychain. */
+/** The credential, the pending sign-in, the account key and each saved
+ *  server's extra headers (#131): the Keychain. */
 const secrets: SecretStorage = {
   available: () => Capacitor.isNativePlatform(),
   prepare: () => configureSecureStorage(),

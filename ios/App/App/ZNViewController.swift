@@ -11,6 +11,9 @@ class ZNViewController: CAPBridgeViewController {
     static let didAppearNotification = Notification.Name("ZNViewControllerDidAppear")
 
     override open func capacitorDidLoad() {
+        // Here and not at launch: Capacitor allows all cookies just before this,
+        // and the page that sends the first request loads after it.
+        NativeRequestCookies.turnOff()
         bridge?.registerPluginInstance(ShareInboxPlugin())
         bridge?.registerPluginInstance(ICloudVaultPlugin())
         bridge?.registerPluginInstance(FolderPickerPlugin())
