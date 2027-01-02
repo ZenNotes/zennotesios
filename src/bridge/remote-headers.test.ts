@@ -84,6 +84,19 @@ it('sends them on the native request, which may not follow a redirect with them'
   for (const request of requests) {
     assert.equal(request.headers['CF-Access-Client-Secret'], SECRET)
     assert.equal(request.disableRedirects, true)
+    assert.equal(request.headers['Cache-Control'], 'no-store')
+  }
+})
+
+// URLSession caches an answer on disk with its request's headers, the server
+// token's too, which no test here can see. Seen and checked on a simulator.
+it('the native side keeps no answers on disk, and removes the ones it had', () => {
+  const delegate = readFileSync(new URL('../../ios/App/App/AppDelegate.swift', import.meta.url), 'utf8')
+  const launch = delegate.slice(delegate.indexOf('didFinishLaunchingWithOptions'))
+  assert.match(launch, /^[^}]*keepResponsesOffDisk\(\)/)
+  assert.match(delegate, /URLCache\.shared = URLCache\(memoryCapacity: [^)]*diskCapacity: 0\)/)
+  for (const file of ['Cache.db', 'Cache.db-wal', 'Cache.db-shm', 'fsCachedData']) {
+    assert.ok(delegate.includes(`"${file}"`), file)
   }
 })
 
