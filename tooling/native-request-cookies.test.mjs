@@ -44,5 +44,7 @@ it('native requests do not keep the cookie a gateway answers with (zennotesios#1
 
 it('is turned off after Capacitor allows all cookies, before the page loads', () => {
   const controller = readFileSync(join(root, 'ios/App/App/ZNViewController.swift'), 'utf8')
-  assert.match(controller, /func capacitorDidLoad\(\) \{[^}]*NativeRequestCookies\.turnOff\(\)/)
+    .replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')
+  // The first statement: not commented out, deferred or under a condition.
+  assert.match(controller, /func capacitorDidLoad\(\) \{\s*NativeRequestCookies\.turnOff\(\)\s*\n/)
 })
